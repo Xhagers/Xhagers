@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#424658" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Bóveda · Mi espacio</title>
+    <link rel="icon" href="/assets/brand.svg" />
+    <link rel="preload" href="/vendor/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/vendor/theme.css" />
+    <link rel="stylesheet" href="/vendor/github.min.css" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script defer src="/vendor/highlight.min.js"></script>
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <noscript>Activa JavaScript para usar tu bóveda.</noscript>
+    <section id="access" hidden aria-labelledby="access-title">
+      <div class="login card">
+        <div class="brand"><img src="/assets/brand.svg" alt="" />Bóveda</div>
+        <img src="/assets/folder.webp" alt="" class="login-art" />
+        <h1 id="access-title">Iniciar sesión</h1>
+        <p class="muted">Accede a tu espacio personal.</p>
+        <form id="login">
+          <label
+            >Correo electrónico<input
+              required
+              type="email"
+              name="email"
+              autocomplete="username"
+              maxlength="254"
+              placeholder="tu@correo.com"
+          /></label>
+          <label
+            >Contraseña<span class="password"
+              ><input
+                required
+                name="password"
+                type="password"
+                maxlength="1024"
+                autocomplete="current-password"
+                placeholder="Tu contraseña" /><button
+                type="button"
+                class="icon-btn"
+                id="reveal"
+                title="Mostrar contraseña"
+                aria-label="Mostrar contraseña"
+              >
+                <i data-i="eye"></i></button></span
+          ></label>
+          <button class="primary" type="submit">Entrar a mi bóveda <i data-i="arrow-right"></i></button>
+        </form>
+        <button id="enter-demo" hidden class="primary">Entrar a la demo <i data-i="arrow-right"></i></button>
+        <p role="alert" class="error"></p>
+        <small><i data-i="lock-keyhole"></i><span id="privacy">Acceso privado y seguro</span></small>
+      </div>
+    </section>
+    <div id="workspace" hidden>
+      <header>
+        <button class="brand" data-go="home"><img src="/assets/brand.svg" alt="" />Bóveda</button>
+        <i data-i="chevron-right"></i><span id="crumb">Mi espacio</span> <span class="line"></span
+        ><span id="demo" hidden>Demo local</span>
+        <button id="account"><span id="username"></span><i data-i="menu"></i></button>
+      </header>
+      <nav aria-label="Mi bóveda">
+        <button id="avatar" title="Mi cuenta" aria-label="Mi cuenta" data-go="settings"></button>
+        <span class="divider"></span>
+        <button data-go="home" title="Inicio" aria-label="Inicio"><i data-i="layout-grid"></i></button>
+        <button data-go="file" title="Documentos" aria-label="Documentos"><i data-i="folder"></i></button>
+        <button data-go="link" title="Enlaces" aria-label="Enlaces"><i data-i="link-2"></i></button>
+        <button data-go="code" title="Código" aria-label="Código"><i data-i="code-xml"></i></button>
+        <button data-go="favorites" title="Favoritos" aria-label="Favoritos"><i data-i="star"></i></button>
+        <span class="divider"></span>
+        <button data-go="settings" title="Configuración" aria-label="Configuración">
+          <i data-i="settings"></i>
+        </button>
+        <button data-go="logout" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <i data-i="log-out"></i>
+        </button>
+      </nav>
+      <main>
+        <div class="column main-col">
+          <div class="search">
+            <i data-i="search"></i>
+            <input
+              type="search"
+              id="search"
+              placeholder="Buscar en mi bóveda..."
+              aria-label="Buscar en mi bóveda"
+              maxlength="120"
+              autocomplete="off"
+            />
+            <button id="shortcut" aria-label="Enfocar buscador">Ctrl K</button>
+          </div>
+          <div id="overview" class="column">
+            <section class="hero card">
+              <div class="art" aria-hidden="true">
+                <svg viewBox="0 0 300 250" fill="none">
+                  <ellipse
+                    cx="148"
+                    cy="131"
+                    rx="146"
+                    ry="51"
+                    transform="rotate(-25 148 131)"
+                    stroke="white"
+                    stroke-width="1.6"
+                    stroke-dasharray="5 5"
+                  />
+                  <path id="spark" fill="#fff" d="M47 35Q49 53 62 54Q49 55 47 72Q45 55 32 54Q45 53 47 35" />
+                  <use href="#spark" transform="translate(234 146) scale(.8)" />
+                  <use href="#spark" transform="translate(12 112) scale(.45)" />
+                  <circle cx="232" cy="31" r="4" fill="white" />
+                </svg>
+                <img src="/assets/folder.webp" alt="" />
+              </div>
+              <div class="welcome">
+                <div class="date"><i data-i="calendar-days"></i><span id="today"></span></div>
+                <h1 id="greeting"></h1>
+                <p id="summary"></p>
+                <button class="primary" data-go="new"><i data-i="plus"></i>Nuevo recurso</button>
+              </div>
+            </section>
+            <section class="shortcuts" aria-label="Categorías" id="shortcuts"></section>
+            <section class="card storage">
+              <div class="heading">
+                <h2><i data-i="cloud"></i>Almacenamiento</h2>
+                <button class="icon-btn" data-go="storage" aria-label="Detalles del almacenamiento">
+                  <i data-i="ellipsis"></i>
+                </button>
+              </div>
+              <div class="usage"><span id="amount"></span><span id="percent"></span></div>
+              <progress id="meter" aria-label="Almacenamiento usado"></progress>
+              <div class="legend" id="legend"></div>
+            </section>
+          </div>
+        </div>
+        <div class="column center-col">
+          <section class="card recent">
+            <div class="heading">
+              <h2>Recientes</h2>
+              <button data-go="all" class="subtle">Ver todo <i data-i="arrow-up-right"></i></button>
+            </div>
+            <div id="recent"></div>
+          </section>
+          <section class="card tags">
+            <div class="heading">
+              <h2>Etiquetas</h2>
+              <button data-go="tags" class="icon-btn" aria-label="Ver etiquetas">
+                <i data-i="arrow-up-right"></i>
+              </button>
+            </div>
+            <div id="tags" class="chips"></div>
+          </section>
+          <button class="card trash" data-go="trash">
+            <span class="tile"><i data-i="trash-2"></i></span>
+            <span><strong>Papelera</strong><small id="trash-count"></small></span>
+            <i data-i="chevron-right"></i>
+          </button>
+        </div>
+        <div class="column right-col">
+          <section class="card activity">
+            <div class="heading">
+              <h2>Actividad reciente</h2>
+              <button class="icon-btn" data-go="history" aria-label="Ver historial">
+                <i data-i="history"></i>
+              </button>
+            </div>
+            <div class="timeline" id="activity"></div>
+          </section>
+          <section class="card featured">
+            <div class="heading">
+              <h2>Destacado</h2>
+              <button id="feature-star" class="icon-btn" aria-label="Quitar de favoritos">
+                <i data-i="star"></i>
+              </button>
+            </div>
+            <div id="feature"></div>
+          </section>
+        </div>
+        <section id="collection" class="card" hidden>
+          <div class="heading">
+            <h2>
+              <button class="icon-btn" data-go="home" aria-label="Volver al inicio">
+                <i data-i="arrow-left"></i></button
+              ><span id="list-title"></span>
+            </h2>
+            <button class="primary" data-go="new"><i data-i="plus"></i>Nuevo recurso</button>
+          </div>
+          <div class="filters" id="filters"></div>
+          <div class="filters">
+            <select id="tag-filter" aria-label="Filtrar por etiqueta"></select>
+            <select id="sort" aria-label="Ordenar">
+              <option value="recent">Más recientes</option>
+              <option value="name">Nombre A–Z</option>
+              <option value="size">Mayor tamaño</option>
+            </select>
+            <small id="count" role="status"></small>
+          </div>
+          <div id="results"></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="editor" aria-labelledby="editor-title">
+      <div class="heading">
+        <h2 id="editor-title">Nuevo recurso</h2>
+        <button class="icon-btn" data-close aria-label="Cerrar"><i data-i="x"></i></button>
+      </div>
+      <form id="item-form">
+        <div id="types" class="filters"></div>
+        <label
+          >Título<input required name="titulo" maxlength="120" placeholder="Dale un nombre a tu recurso"
+        /></label>
+        <div data-type="file">
+          <label id="drop">
+            <i data-i="cloud-upload"></i><span id="filename">Seleccionar o soltar un archivo</span>
+            <small>PDF, PNG, JPG, WEBP, GIF, TXT, DOCX, XLSX, PPTX o ZIP · Hasta 4 MB</small>
+            <input
+              name="file"
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.docx,.xlsx,.pptx,.zip"
+            />
+          </label>
+        </div>
+        <label data-type="link"
+          >URL<input type="url" name="url" maxlength="2048" required placeholder="https://"
+        /></label>
+        <div data-type="code">
+          <label>Lenguaje<select name="lenguaje_codigo"></select></label>
+          <label
+            >Código<textarea
+              class="mono"
+              name="contenido_texto"
+              rows="7"
+              maxlength="100000"
+              spellcheck="false"
+              required
+              placeholder="Pega tu código aquí"
+            ></textarea>
+          </label>
+        </div>
+        <label
+          >Notas<textarea
+            name="descripcion"
+            rows="2"
+            maxlength="1000"
+            placeholder="Descripción opcional"
+          ></textarea>
+        </label>
+        <label
+          >Etiquetas<input name="tags" placeholder="Trabajo, Diseño, Personal" maxlength="340" /><small
+            >Separa con comas. Máximo 10 etiquetas.</small
+          ></label
+        >
+        <div id="suggestions" class="chips"></div>
+        <p class="error" role="alert"></p>
+        <footer>
+          <button type="button" data-close class="soft">Cancelar</button
+          ><button class="primary" type="submit">Guardar</button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div class="heading">
+        <h2 id="panel-title"></h2>
+        <button class="icon-btn" data-close aria-label="Cerrar"><i data-i="x"></i></button>
+      </div>
+      <div id="panel-body"></div>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="confirm-title">
+      <div class="heading"><h2 id="confirm-title"></h2></div>
+      <p></p>
+      <footer>
+        <button data-close class="soft" autofocus>Cancelar</button
+        ><button class="primary" id="accept"></button>
+      </footer>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

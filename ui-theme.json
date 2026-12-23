@@ -1,0 +1,23 @@
+{
+  "background": "#eef0f8",
+  "surface": "#f9faff",
+  "alternate": "#e4e7f2",
+  "topbar": "#424658",
+  "topbar-text": "#f5f6fa",
+  "sidebar": "#d6dae6",
+  "search": "#e0e3ef",
+  "accent": "#555a6e",
+  "hover": "#3f4354",
+  "text": "#2f3344",
+  "secondary": "#74798c",
+  "track": "#dfe3ef",
+  "fill": "#6d7285",
+  "border": "rgba(85, 90, 110, 0.08)",
+  "font": "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif",
+  "large": "24px",
+  "medium": "18px",
+  "small": "14px",
+  "thumb": "12px",
+  "pill": "9999px",
+  "shadow": "0 8px 24px -10px rgba(66, 70, 88, 0.08)"
+}
