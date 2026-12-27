@@ -246,6 +246,15 @@ header > svg,
   white-space: nowrap;
   font-weight: 450;
 }
+#quick-lock {
+  flex: 0 0 32px;
+  color: inherit;
+}
+#quick-lock:hover,
+#quick-lock:focus-visible {
+  background: #ffffff26;
+  color: inherit;
+}
 #account {
   font-weight: 520;
   gap: 22px;

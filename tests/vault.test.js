@@ -190,3 +190,12 @@ test('la cuota incluye la papelera hasta purgar el archivo', async () => {
   await ok('/items?id='+file.id,'DELETE');
   assert.ok((await ok('/upload','POST',multipart('6'))).id);
 });
+
+test('rechaza JSON que no es un objeto e informa los métodos permitidos', async () => {
+  for (const data of [null, [], 'texto', 4]) {
+    assert.equal((await call('/items', 'POST', data)).status, 400);
+  }
+  const response = await call('/items', 'PUT');
+  assert.equal(response.status, 405);
+  assert.equal(response.headers.get('Allow'), 'GET, POST, PATCH, DELETE');
+});

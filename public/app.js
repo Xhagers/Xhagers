@@ -19,6 +19,10 @@ import {
   timeline,
   dashboard,
 } from './ui.js';
+import { SessionScope, StaleSessionError } from './session.js';
+
+const session = new SessionScope();
+let endingSession = false;
 
 let state,
   tags = [],
@@ -61,15 +65,26 @@ function closeDialogs() {
   document.body.append($('toast'));
 }
 function lock() {
+  session.invalidate();
   generation++;
   clearTimeout(lockTimer);
   closeDialogs();
   state = null;
   editing = current = null;
   $('accept').onclick = null;
+  $('accept').disabled = false;
   $('confirm').querySelector('p').textContent = '';
   $('filename').textContent = '';
   $('panel-title').textContent = '';
+  $('confirm-title').textContent = '';
+  $('toast').textContent = '';
+  $('toast').hidden = true;
+  clearTimeout(timer);
+  $('feature-star').hidden = true;
+  delete $('feature-star').dataset.star;
+  $('meter').value = 0;
+  $('login').reset();
+  form.querySelector('.error').textContent = '';
   tags = [];
   search.value = '';
   view = 'home';
@@ -86,6 +101,13 @@ function lock() {
     'username',
     'greeting',
     'avatar',
+    'summary',
+    'shortcuts',
+    'amount',
+    'percent',
+    'legend',
+    'trash-count',
+    'count',
   ]) {
     $(id).replaceChildren();
   }
@@ -100,25 +122,42 @@ function lock() {
   if (demo) $('privacy').textContent = 'Entorno de prueba con datos en memoria';
 }
 async function api(path, method = 'GET', data) {
+  const signal = session.signal;
   const headers = { 'X-Boveda': '1' };
   const multipart = data instanceof FormData;
   if (data && !multipart) headers['Content-Type'] = 'application/json';
-  const response = await fetch('/api/' + path, {
-    method,
-    headers,
-    body: multipart ? data : JSON.stringify(data),
-    cache: 'no-store',
-  });
-  if (response.status === 401 && path !== 'login') lock();
+  let response;
+  try {
+    response = await fetch('/api/' + path, {
+      method,
+      headers,
+      body: multipart ? data : JSON.stringify(data),
+      cache: 'no-store',
+      signal,
+    });
+  } catch (error) {
+    session.assert(signal);
+    throw error;
+  }
+  session.assert(signal);
   if (!response.ok) {
     const failure = await response.json().catch(() => null);
+    session.assert(signal);
+    if (response.status === 401 && path !== 'login') lock();
     throw Error(failure?.error || 'Error de conexión. Inténtalo de nuevo.');
   }
-  if (method === 'GET' && path.startsWith('upload?')) return response.blob();
-  return response.json();
+  try {
+    const result = await (method === 'GET' && path.startsWith('upload?') ? response.blob() : response.json());
+    session.assert(signal);
+    return result;
+  } catch (error) {
+    session.assert(signal);
+    throw error;
+  }
 }
 
 async function login(credentials) {
+  if (endingSession) return;
   const error = $('access').querySelector('.error');
   error.textContent = '';
   try {
@@ -127,7 +166,7 @@ async function login(credentials) {
     $('login').reset();
     await refresh();
   } catch (e) {
-    error.textContent = e.message;
+    if (!(e instanceof StaleSessionError)) error.textContent = e.message;
   }
 }
 $('login').onsubmit = async (event) => {
@@ -148,12 +187,17 @@ $('reveal').onclick = () => {
 };
 async function refresh() {
   const turn = ++generation;
+  const signal = session.signal;
   const next = await api('items');
   while (next.hasMore) {
+    session.assert(signal);
     const page = await api('items?offset=' + next.items.length);
+    session.assert(signal);
+    if (turn !== generation) return;
     next.items.push(...page.items);
     next.hasMore = page.hasMore;
   }
+  session.assert(signal);
   if (turn !== generation) return;
   state = next;
   $('toast').hidden = true;
@@ -191,13 +235,23 @@ function resetLock() {
 for (const event of ['pointerdown', 'keydown', 'scroll'])
   document.addEventListener(event, resetLock, { passive: true });
 async function logout(message = 'Sesión cerrada.') {
+  if (endingSession) return;
+  endingSession = true;
   lock();
+  const submit = $('login').querySelector('[type=submit]');
+  submit.disabled = true;
+  $('enter-demo').disabled = true;
   sessionEvents?.postMessage('logout');
   try {
     await api('logout', 'POST');
     notify(message);
-  } catch {
-    notify('No se pudo confirmar el cierre remoto. Cierra el navegador.');
+  } catch (error) {
+    if (!(error instanceof StaleSessionError))
+      notify('No se pudo confirmar el cierre remoto. Cierra el navegador.');
+  } finally {
+    endingSession = false;
+    submit.disabled = false;
+    $('enter-demo').disabled = false;
   }
 }
 
@@ -290,14 +344,17 @@ function ask(title, message, label, callback) {
   $('accept').textContent = label;
   $('accept').classList.toggle('danger', label === 'Eliminar');
   $('accept').onclick = async () => {
+    const signal = session.signal;
     $('accept').disabled = true;
     try {
       await callback();
     } catch (e) {
-      notify(e.message);
+      if (!(e instanceof StaleSessionError)) notify(e.message);
     } finally {
-      $('accept').disabled = false;
-      $('confirm').close();
+      if (signal === session.signal) {
+        $('accept').disabled = false;
+        $('confirm').close();
+      }
     }
   };
   $('confirm').showModal();
@@ -418,6 +475,7 @@ form.onsubmit = async (e) => {
     if (!editing && view !== 'home') browse('all');
     await updated(result, 'Recurso guardado.');
   } catch (error) {
+    if (error instanceof StaleSessionError) return;
     if (!state) notify(error.message);
     else form.querySelector('.error').textContent = error.message;
   } finally {
@@ -430,7 +488,8 @@ async function updated(result, message) {
   if (!state) return;
   try {
     await refresh();
-  } catch {
+  } catch (error) {
+    if (error instanceof StaleSessionError) return;
     notify('Se guardó el cambio. Actualiza para verlo.');
     return;
   }
@@ -464,7 +523,9 @@ function options(i) {
   openPanel(i.titulo, list);
 }
 async function preview(i) {
+  const signal = session.signal;
   const full = await resource(i);
+  session.assert(signal);
   if (!state) return;
   current = full;
   let content = '';
@@ -486,6 +547,7 @@ async function preview(i) {
     const blob = await api('upload?id=' + i.id);
     content = '<pre><code>' + esc(await blob.slice(0, 100000).text()) + '</code></pre>';
   } else content = empty('Descarga el archivo para abrirlo en tu dispositivo.', 'file');
+  session.assert(signal);
   if (!state) return;
   const meta =
     i.tipo === 'file' ? '<small>' + esc(i.archivo_nombre) + ' · ' + bytes(i.archivo_bytes) + '</small>' : '';
@@ -526,8 +588,10 @@ async function preview(i) {
 }
 
 async function copy(i) {
+  const signal = session.signal;
   if (i.tipo === 'file') {
     const blob = await api('upload?id=' + i.id);
+    session.assert(signal);
     const file = new File([blob], i.archivo_nombre, { type: i.archivo_mime });
     const data = {
       tipo: 'file',
@@ -538,16 +602,20 @@ async function copy(i) {
     return updated(await save(data, file), 'Archivo duplicado.');
   }
   const data = i.url || i.contenido_texto || (await resource(i)).contenido_texto;
+  session.assert(signal);
   await navigator.clipboard.writeText(data);
+  session.assert(signal);
   notify('Copiado al portapapeles.');
 }
 async function download(i) {
+  const signal = session.signal;
   const a = document.createElement('a');
   if (i.tipo === 'file') {
     a.href = fileURL(i, false);
     a.download = i.archivo_nombre;
   } else {
     const body = i.url || i.contenido_texto || (await resource(i)).contenido_texto;
+    session.assert(signal);
     a.href = URL.createObjectURL(new Blob([body], { type: 'text/plain;charset=utf-8' }));
     a.download = i.titulo.replace(/[/\\]/g, '_') + '.txt';
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
@@ -632,7 +700,7 @@ document.addEventListener('click', async (e) => {
       else await go(d.go);
     }
   } catch (error) {
-    notify(error.message);
+    if (!(error instanceof StaleSessionError)) notify(error.message);
   } finally {
     button.disabled = false;
   }
@@ -654,6 +722,7 @@ window.addEventListener('pageshow', (e) => {
   if (e.persisted) location.reload();
 });
 refresh().catch((error) => {
+  if (error instanceof StaleSessionError) return;
   lock();
   if (error.message !== 'Inicia sesión.') $('access').querySelector('.error').textContent = error.message;
 });

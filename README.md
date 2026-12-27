@@ -19,6 +19,7 @@ Abre la dirección local que imprime el servidor (puerto 3000). La primera visit
 - **Prueba rápida**. Crea un enlace, añade dos etiquetas separadas por comas y busca el título con Ctrl K o ⌘ K. Abre el menú de tres puntos para editar, marcar como favorito o enviar a la papelera. Restaura el recurso. Comprueba que solo desde la papelera se puede eliminar definitivamente.
 - **Archivos**. Prueba un PDF y una imagen. Abre la vista previa, descarga y compara el archivo. Editar permite cambiar los metadatos o sustituir el contenido. Duplicar crea otra copia privada. Los documentos de Office y ZIP se visualizan como ficha con descarga. El visor PDF depende del navegador. La vista TXT muestra los primeros 100 000 bytes.
 - **Código**. Crea un fragmento, elige el lenguaje y comprueba el resaltado y el botón de copia. El texto se conserva sin ejecutarse. La descarga de código y enlaces es de texto plano.
+- **Bloqueo rápido**. Pulsa el candado de la barra superior para cerrar la sesión. La interfaz limpia los datos de la cuenta y cancela las solicitudes pendientes; para volver a entrar debes autenticarte.
 - **Sincronización**. La página consulta la cuenta al entrar y tras guardar cambios. Usa el menú de cuenta y **Actualizar datos** para recoger cambios hechos desde otro dispositivo.
 - **Conexión real**. Después de configurar Supabase, copia `.env.example` como `.env` en el servidor local, completa las dos variables y ejecuta `npm run dev`. Si faltan las dos variables, este comando inicia la demo. Para comprobar la pantalla de acceso sin activar la demo usa `npm run dev -- --live`. En Vercel nunca se activa la demo por falta de configuración.
 
@@ -45,6 +46,7 @@ Abre la dirección local que imprime el servidor (puerto 3000). La primera visit
 │   │   └── lago.webp
 │   ├── index.html
 │   ├── styles.css
+│   ├── session.js
 │   ├── ui.js
 │   └── vendor/                 generado por npm run build
 │       ├── Highlight.txt
@@ -68,6 +70,7 @@ Abre la dirección local que imprime el servidor (puerto 3000). La primera visit
 │   └── schema.sql
 ├── tests/
 │   ├── proxy.test.js
+│   ├── session.test.js
 │   └── vault.test.js
 ├── ui-theme.json
 └── vercel.json

@@ -26,7 +26,17 @@ export async function body(req, multipart = false) {
   } catch {
     throw new ApiError(400, 'Solicitud incompleta.');
   }
-  if (!multipart && parsed && typeof parsed === 'object' && !Buffer.isBuffer(parsed)) return parsed;
+  if (!multipart && parsed && typeof parsed === 'object' && !Buffer.isBuffer(parsed)) {
+    let serialized;
+    try {
+      serialized = JSON.stringify(parsed);
+    } catch {
+      throw new ApiError(400, 'Solicitud incompleta.');
+    }
+    check(Buffer.byteLength(serialized) <= max, 'Solicitud demasiado grande.', 413);
+    check(!Array.isArray(parsed), 'Datos no válidos.');
+    return parsed;
+  }
   const chunks = [];
   let size = 0;
   // Los helpers de Vercel reenvían multipart mediante los eventos data/end.
@@ -48,7 +58,9 @@ export async function body(req, multipart = false) {
   try {
     const raw = Buffer.concat(chunks);
     if (multipart) return await new Response(raw, { headers: { 'Content-Type': contentType } }).formData();
-    return JSON.parse(raw.toString());
+    const data = JSON.parse(raw.toString());
+    check(data && typeof data === 'object' && !Array.isArray(data), 'Datos no válidos.');
+    return data;
   } catch {
     throw new ApiError(400, 'Solicitud incompleta.');
   }
@@ -60,7 +72,10 @@ export function route(methods, handler, requireAuth = true) {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     try {
-      check(methods.includes(req.method), 'Método no permitido.', 405);
+      if (!methods.includes(req.method)) {
+        res.setHeader('Allow', methods.join(', '));
+        throw new ApiError(405, 'Método no permitido.');
+      }
       const { origin, host, cookie = '' } = req.headers;
       if (req.method !== 'GET') {
         check(
